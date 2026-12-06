@@ -1,3 +1,7 @@
+# 21-eyes: blackjack card detection with YOLO
+
+Fork of [Filothehacker/21-eyes](https://github.com/Filothehacker/21-eyes). The full write-up is in [`21_eyes.pdf`](21_eyes.pdf).
+
 ## Introduction
 
 This is the computer vision project of Filippo Focaccia, Tommaso Vezzoli and Giulio Pirotta. The aim of this project was to detect blackjack cards in overlapping and challenging scenarios through some of the most relevant models of the YOLO family.
@@ -28,16 +32,16 @@ This is how the repository is organised:
     └── utils_data/
 ```
 
-This is how the repository is organised:
+What each folder holds:
 - configurations: this folder contains all the yaml and json files with hyperparameters, configurations and classes considered in all the implementations.
 
-- data_classification: here we find the data used for the classification pre-training of YOLOv1 split into train, test and development. In each subfolders there are images and labels, where each label is the card rapresented in the associated image. We also find two folders containing backgrounds and original cards used to create the classification dataset from scratch.
+- data_classification: the data used for the classification pre-training of YOLOv1, split into train, test and development. Each subfolder has images and labels, where each label is the card represented in the image. We also find two folders containing backgrounds and original cards used to create the classification dataset from scratch.
 
 - data_yolo: contains the training data for the detection task split into train, development and test. Each subfolder contains images and labels in classic YOLO txt format.
 
-- models: this folder contains weights for all the used models.
+- models: architecture summaries and the YOLOv5/YOLOv8 checkpoints (`yolov5s_pretrained.pt`, `yolov8n_pretrained.pt`, `yolov8_best.pt`). The YOLOv1 weights (`.pth`) are not in the repository.
 
-- src: here we have stored folders for each model we explored. Each folder has their respective train and test file and addictive files depending on the use of the model.
+- src: one folder per model explored (YOLOv1 implemented from scratch, with a Darknet and a ResNet-50 backbone; YOLOv5; YOLOv8 through `ultralytics`), each with its train and test scripts plus model-specific helpers.
 
 - utils_data: this folder contains the scripts used to create and resize images for both the classification and detection dataset.
 
@@ -46,10 +50,13 @@ This is how the repository is organised:
 To run the live detection, first clone the repository and install the requirements:
 
 ```
-git clone
+git clone https://github.com/TommasoVezzoli/21-eyes.git
 cd 21-eyes
 pip install -r requirements.txt
+pip install ultralytics   # only for the YOLOv8 scripts
 ```
+
+The repository is about 4.5 GB, almost all of it the two datasets. To download only the code: `git clone --filter=blob:none --sparse https://github.com/TommasoVezzoli/21-eyes.git`, then `git sparse-checkout set src configurations models utils_data`.
 
 Then, run the script:
 
@@ -57,5 +64,4 @@ Then, run the script:
 python src/yolov5/live_detection.py
 ```
 
-potentially replacing the model checkpoint with the one you want to use.  
-Note that the weights are not included in the repository.
+The script loads `models/yolov5_final.pth`, a fine-tuned checkpoint that is not committed (the repository ignores `.pth` files): `src/yolov5/finetune_yolov5.py` saves one as `models/yolo_v5.pth`, so rename it or point `model_path` at it.
